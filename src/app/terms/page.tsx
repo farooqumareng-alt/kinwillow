@@ -1,4 +1,4 @@
-export const metadata = { title: "Terms of Service — KinWillow" };
+export const metadata = { title: "Terms of Service — KinWillow", alternates: { canonical: "/terms" } };
 
 export default function TermsPage() {
   return (

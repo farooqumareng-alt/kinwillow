@@ -1,8 +1,33 @@
 import ChecklistForm from "@/components/ChecklistForm";
 
+// Structured data for the homepage only, limited to what the site itself
+// states: who KinWillow is and what the site is.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.kinwillow.com/#organization",
+      name: "KinWillow",
+      url: "https://www.kinwillow.com/",
+      logo: "https://www.kinwillow.com/logo-symbol.png",
+      description:
+        "KinWillow is a guided, secure vault where you organise every account, subscription, document, and device your family would need. Not your passwords. The map to everything.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.kinwillow.com/#website",
+      name: "KinWillow",
+      url: "https://www.kinwillow.com/",
+      publisher: { "@id": "https://www.kinwillow.com/#organization" },
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="hero">
         <h1>
           If anything happens to you, <em>your family can find everything.</em>

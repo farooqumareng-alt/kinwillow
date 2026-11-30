@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy Policy — KinWillow" };
+export const metadata = { title: "Privacy Policy — KinWillow", alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return (

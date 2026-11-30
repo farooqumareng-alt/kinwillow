@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "The KinWillow Continuity Pledge — KinWillow",
   description:
     "What happens to your vault if you stop paying, or if KinWillow ever closes: our written commitments to account owners and their trusted contacts.",
+  alternates: { canonical: "/pledge" },
 };
 
 // The public continuity pledge. These are commitments, not marketing copy:

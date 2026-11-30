@@ -1,6 +1,6 @@
 import ContactForm from "@/components/ContactForm";
 
-export const metadata = { title: "Contact — KinWillow" };
+export const metadata = { title: "Contact — KinWillow", alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   return (

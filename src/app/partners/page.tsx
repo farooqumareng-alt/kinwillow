@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "KinWillow for professionals — partner with us",
   description:
     "For daily money managers, professional organisers, aging life care managers and estate attorneys: work inside your clients' KinWillow vaults, with their permission, and leave every family with a plan they can actually find.",
+  alternates: { canonical: "/partners" },
 };
 
 export default function PartnersPage() {

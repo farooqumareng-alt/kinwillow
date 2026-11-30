@@ -4,6 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Delete your KinWillow account",
   description: "How to delete your KinWillow account and everything in your vault, and what is removed.",
+  alternates: { canonical: "/delete-account" },
 };
 
 // A public page describing account deletion. Both app stores require a web
