@@ -90,7 +90,10 @@ export async function POST(req: Request) {
     client_reference_id: householdId,
     metadata,
     subscription_data: { metadata },
-    ...(coupon && referred ? { discounts: [{ coupon }] } : {}),
+    // Stripe refuses a session with both `discounts` and
+    // `allow_promotion_codes`, so the promotion-code field is offered only
+    // when no partner coupon is being applied automatically.
+    ...(coupon && referred ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
     success_url: `${origin}/app/billing?upgraded=1`,
     cancel_url: `${origin}/app/billing`,
   });

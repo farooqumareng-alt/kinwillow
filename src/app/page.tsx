@@ -97,6 +97,9 @@ export default function Home() {
           <div className="tier"><h3>Family + Parents</h3><div className="price">$129</div><div className="per">per year</div><ul><li>Two households</li><li>Everything in Family</li><li>Set up your parents&rsquo; vault too</li></ul><a className="btn btn-secondary sans" href="/signup?plan=family_parents">Choose Family + Parents</a></div>
         </div>
         <p className="lede sans" style={{ marginTop: 22, fontSize: 15 }}>
+          Create your free vault first — you upgrade under Billing inside it.
+        </p>
+        <p className="lede sans" style={{ marginTop: 14, fontSize: 15 }}>
           Every plan starts as a free vault with no card. Paid plans are chosen inside the vault,
           under Billing, and you can change or cancel there at any time.
         </p>
