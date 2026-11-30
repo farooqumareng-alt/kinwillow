@@ -55,10 +55,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "Too many sign-in codes requested — please try again later." }, { status: 429 });
     }
     // Invalidate any prior unused codes for this email. Rows are kept (not
-    // deleted) so the hourly send count above stays accurate.
+    // deleted) so the hourly send count above stays accurate. superseded_at
+    // records WHY the code died, so verify can tell the user the truth
+    // ("replaced by a newer code") instead of a misleading "expired".
+    const nowStamp = new Date().toISOString();
     await service
       .from("login_codes")
-      .update({ used_at: new Date().toISOString() })
+      .update({ used_at: nowStamp, superseded_at: nowStamp })
       .eq("email", cleanEmail)
       .is("used_at", null);
 

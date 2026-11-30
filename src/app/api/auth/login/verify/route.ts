@@ -6,8 +6,12 @@ import { markSessionVerified } from "@/lib/session";
 import { clientIp, withinLimits, tooManyRequests, MINUTE } from "@/lib/rate-limit";
 
 // Login step 2: verify the 6-digit code, then — and only then — establish
-// the real session. Errors are deliberately generic: the response never
-// distinguishes "no code" from "wrong code" from "expired".
+// the real session. A wrong code gets a deliberately generic error: the
+// response never distinguishes "no code" from "wrong code". But when the
+// submitted code IS one we issued (its hash matches a stored row), we can
+// say honestly why it no longer works — superseded, expired, or already
+// used. That reveals nothing to anyone who does not already hold a real
+// code from the account's own inbox.
 const GENERIC_CODE_ERROR = "That code didn't work — please request a new code and try again.";
 const MAX_ATTEMPTS = 5;
 
@@ -37,6 +41,35 @@ export async function POST(req: Request) {
       .limit(1);
     const row = rows?.[0];
     if (!row || !hashEquals(hashLoginCode(cleanCode, cleanEmail), row.code_hash)) {
+      // Was this a real code we issued that has since stopped working? If
+      // so, say which — and do not burn an attempt on the current code for
+      // someone typing an old one.
+      const { data: known } = await service
+        .from("login_codes")
+        .select("expires_at, used_at, superseded_at")
+        .eq("email", cleanEmail)
+        .eq("code_hash", hashLoginCode(cleanCode, cleanEmail))
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const knownRow = known?.[0];
+      if (knownRow?.superseded_at) {
+        return NextResponse.json(
+          { ok: false, error: "That code was replaced by a newer one — please use the code from the most recent email." },
+          { status: 400 }
+        );
+      }
+      if (knownRow && knownRow.expires_at <= nowIso) {
+        return NextResponse.json(
+          { ok: false, error: "That code has expired — please sign in again to get a new code." },
+          { status: 400 }
+        );
+      }
+      if (knownRow?.used_at) {
+        return NextResponse.json(
+          { ok: false, error: "That code has already been used — please sign in again to get a new code." },
+          { status: 400 }
+        );
+      }
       if (row) {
         const attempts = (row.attempts ?? 0) + 1;
         await service
