@@ -189,7 +189,7 @@ export default async function Dashboard() {
           <h3>Your vault</h3>
           <p>
             <strong>{itemCount}</strong> item{itemCount === 1 ? "" : "s"} · <strong>{docCount}</strong>{" "}
-            document{docCount === 1 ? "" : "s"} · guided setup: <strong>{sectionsStarted} of 10</strong>{" "}
+            uploaded document{docCount === 1 ? "" : "s"} · guided setup: <strong>{sectionsStarted} of 10</strong>{" "}
             sections started.
           </p>
           <p style={{ marginTop: 10 }}>
@@ -226,6 +226,12 @@ export default async function Dashboard() {
         <div className="panel">
           <h3>Legacy settings</h3>
           <div className="score">{readinessScore === null ? "—" : `${readinessScore}%`}</div>
+          {readinessScore !== null && (
+            <p className="muted" style={{ fontSize: 13 }}>
+              Based on the legacy settings you track: how many are confirmed and current, weighted
+              by how critical each one is.
+            </p>
+          )}
           <p>
             {readinessScore === null
               ? "Your readiness score appears once you start a legacy check."

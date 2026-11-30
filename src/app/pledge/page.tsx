@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "The KinWillow Continuity Pledge",
+  title: "The KinWillow Continuity Pledge — KinWillow",
   description:
     "What happens to your vault if you stop paying, or if KinWillow ever closes: our written commitments to account owners and their trusted contacts.",
 };

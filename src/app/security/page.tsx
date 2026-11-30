@@ -15,7 +15,7 @@ export default function SecurityPage() {
           recovery lives: the provider&rsquo;s own legacy setting, who you named, and where the
           access key is physically kept.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>Encryption</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>Encryption</h2>
         <p>
           Everything travels over HTTPS, and our database and file storage are encrypted at rest
           by our hosting providers. The two most sensitive fields — your recovery instructions and
@@ -26,21 +26,21 @@ export default function SecurityPage() {
           managed by KinWillow, not zero-knowledge encryption. Our systems hold the keys, which is
           what lets a package reach your family when you can&rsquo;t act.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>Sign-in security</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>Sign-in security</h2>
         <p>
           Every sign-in needs two things: your password and a one-time code we email you. A
           password alone opens nothing. You can also switch on an authenticator app; once it is
           on, its code is required at every sign-in as well. The vault signs you out after 30
           minutes without activity.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>An activity log that can&rsquo;t quietly change</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>An activity log that can&rsquo;t quietly change</h2>
         <p>
           Every important event — evidence recorded, instructions viewed, exports, emergency
           requests and releases — is written to an append-only log in which each entry is
           cryptographically chained to the one before it. Entries cannot be edited or removed, and
           you can read the whole log from inside your vault.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>Emergency release is gated, never instant</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>Emergency release is gated, never instant</h2>
         <p>
           A trusted contact can only request access. A waiting period you choose (2–30 days,
           default 7) starts; you are emailed at once and reminded before it ends, and you can veto
@@ -50,19 +50,19 @@ export default function SecurityPage() {
           setting is labelled with how well it was confirmed. A revoked one discloses nothing. If
           our notice to you cannot be sent, nothing is released.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>If billing lapses</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>If billing lapses</h2>
         <p>
           Your vault is sealed, never deleted: it becomes read-only, your export stays available,
           and the emergency process keeps working. Deletion happens only at your explicit request
           from Settings, after a 30-day grace period in which you can change your mind.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>If KinWillow itself ever closes</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>If KinWillow itself ever closes</h2>
         <p>
           You and your trusted contacts get at least 90 days&rsquo; notice, and your export and
           printable binder stay available throughout. The full commitments are in our{" "}
           <a href="/pledge">Continuity Pledge</a>.
         </p>
-        <h3 style={{ color: "var(--green-dark)" }}>What we don&rsquo;t do</h3>
+        <h2 style={{ color: "var(--green-dark)", fontSize: 20 }}>What we don&rsquo;t do</h2>
         <p>
           No advertising trackers in the vault. No sale of personal data. No custody of your
           assets, credentials, or keys — KinWillow cannot unlock your accounts, and we will never
