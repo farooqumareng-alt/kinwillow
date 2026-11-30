@@ -63,6 +63,9 @@ export default function SetupWizardPage() {
 
   async function insertItem(payload: Record<string, unknown>, key: string) {
     if (!householdId) return false;
+    // One add at a time: a second click while one is in flight is ignored,
+    // so it can never create a duplicate item.
+    if (busyKey) return false;
     setBusyKey(key);
     setError("");
     setUpgrade(false);
@@ -83,8 +86,12 @@ export default function SetupWizardPage() {
     } = await supabase.auth.getUser();
     await logActivity(supabase, householdId, user?.id ?? null, "inventory.item_added", "inventory_item", added?.id ?? null);
     setDrafts((d) => ({ ...d, [key]: {} }));
-    await load();
+    // The add has landed — say so now, and refresh the counts behind it.
+    // (Previously the button stayed in its busy state until the whole page
+    // reloaded, which made a successful first click look like nothing had
+    // happened.)
     setBusyKey("");
+    await load();
     return true;
   }
 

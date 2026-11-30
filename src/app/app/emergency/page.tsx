@@ -33,6 +33,7 @@ export default function EmergencyPage() {
   const [days, setDays] = useState(7);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
+  const [savingWait, setSavingWait] = useState(false);
   const [packageLinks, setPackageLinks] = useState<Record<string, string>>({});
 
   async function load(hid: string) {
@@ -65,6 +66,8 @@ export default function EmergencyPage() {
 
   async function saveWaiting() {
     if (!household) return;
+    if (savingWait) return; // one save at a time
+    setSavingWait(true);
     const hours = Math.min(720, Math.max(48, days * 24));
     const supabase = createClient();
     const {
@@ -75,6 +78,7 @@ export default function EmergencyPage() {
       await logActivity(supabase, household.id, user?.id ?? null, "household.waiting_period_changed", "household", household.id);
     }
     setMsg(error ? error.message : `Waiting period saved: ${Math.round(hours / 24)} days.`);
+    setSavingWait(false);
   }
 
   async function veto(r: Request) {
@@ -147,7 +151,7 @@ export default function EmergencyPage() {
           Days before a package is released (2–30)
           <input type="number" min={2} max={30} value={days} onChange={(e) => setDays(Number(e.target.value))} style={{ width: 110 }} />
         </label>
-        <button className="btn" style={{ marginTop: 10 }} onClick={saveWaiting} disabled={household?.role !== "owner"}>Save waiting period</button>
+        <button className="btn" style={{ marginTop: 10 }} onClick={saveWaiting} disabled={household?.role !== "owner" || savingWait}>{savingWait ? "Saving…" : "Save waiting period"}</button>
         {household?.role !== "owner" && <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>Only the owner can change this.</p>}
       </div>
 

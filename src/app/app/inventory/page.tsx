@@ -47,6 +47,7 @@ export default function InventoryPage() {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!householdId) return;
+    if (busy) return; // one submission at a time — never add an item twice
     setBusy(true);
     setError("");
     setUpgrade(false);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getMyHousehold, type HouseholdInfo } from "@/lib/household";
 import InstallApp from "@/components/InstallApp";
+import ExportButton from "@/components/ExportButton";
 
 const PLAN_NAMES: Record<string, string> = {
   free: "Free",
@@ -101,7 +102,7 @@ export default function SettingsPage() {
             files themselves are downloaded from each item.
           </p>
           <div className="row" style={{ marginTop: 10 }}>
-            <a className="btn" href="/api/export">Download my export</a>
+            <ExportButton />
             <a className="btn secondary" href="/app/print">Print a paper copy</a>
           </div>
         </div>

@@ -97,6 +97,7 @@ export default function ContactsPage() {
   async function addContact(e: React.FormEvent) {
     e.preventDefault();
     if (!household) return;
+    if (busy) return; // one submission at a time — never add a contact twice
     clear();
     setBusy("add");
     const supabase = createClient();
@@ -136,6 +137,7 @@ export default function ContactsPage() {
   }
 
   async function resend(c: Contact) {
+    if (busy) return;
     clear();
     setBusy(`invite:${c.id}`);
     if (await invite(c)) setMsg(`We emailed ${c.name} their personal link.`);
