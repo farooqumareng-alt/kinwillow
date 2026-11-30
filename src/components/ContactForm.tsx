@@ -55,7 +55,7 @@ function ContactFormInner({ mode }: { mode?: "partner" }) {
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, message }),
+        body: JSON.stringify({ ...form, message, flow: partner ? "partner" : "contact" }),
       });
       const data = await r.json();
       if (r.ok && data.ok) setStep("code");

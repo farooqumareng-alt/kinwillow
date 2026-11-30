@@ -11,8 +11,14 @@ function hashCode(code: string, email: string) {
 
 export async function POST(req: Request) {
   try {
-    const { name, email, topic, message, website } = await req.json().catch(() => ({}));
+    const { name, email, topic, message, website, flow } = await req.json().catch(() => ({}));
     if (website) return NextResponse.json({ ok: true, step: "code" }); // honeypot
+    // The partner application reuses this route; its verification email must
+    // speak about the application, not the contact form.
+    const isPartner = flow === "partner";
+    const whereLine = isPartner
+      ? "Enter it on the KinWillow partner page to send your application."
+      : "Enter it on the KinWillow contact page to send your message.";
 
     const cleanName = String(name || "").trim().slice(0, 120);
     const cleanEmail = String(email || "").trim().toLowerCase();
@@ -78,12 +84,12 @@ export async function POST(req: Request) {
           heading: "Verify your email address",
           bodyHtml:
             `<p>Your KinWillow verification code is:</p><p style="font-size:30px;letter-spacing:6px;color:#1f4030;text-align:center;margin:20px 0;"><strong>${code}</strong></p>` +
-            "<p>Enter it on the KinWillow contact page to send your message. The code expires in 15 minutes.</p>",
+            `<p>${whereLine} The code expires in 15 minutes.</p>`,
           footnote: "If you didn't request this code, you can safely ignore this email.",
         }),
         text:
           `Your verification code is ${code}\n\n` +
-          "Enter it on the KinWillow contact page to send your message. " +
+          `${whereLine} ` +
           "The code expires in 15 minutes.\n\n" +
           "If you didn't request this, you can ignore this email.\n",
       }),
