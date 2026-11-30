@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getMyHousehold } from "@/lib/household";
 import { SECTIONS, ESSENTIAL_SLOTS, ACCOUNT_TYPES, COMMON_INSTITUTIONS } from "@/lib/sections";
 import { friendlyError, isPlanLimit } from "@/lib/errors";
+import { logActivity } from "@/lib/activity";
 
 interface Draft {
   entry?: string;
@@ -66,13 +67,21 @@ export default function SetupWizardPage() {
     setError("");
     setUpgrade(false);
     const supabase = createClient();
-    const { error } = await supabase.from("inventory_items").insert({ household_id: householdId, ...payload });
+    const { data: added, error } = await supabase
+      .from("inventory_items")
+      .insert({ household_id: householdId, ...payload })
+      .select("id")
+      .single();
     if (error) {
       setError(friendlyError(error.message));
       setUpgrade(isPlanLimit(error.message));
       setBusyKey("");
       return false;
     }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    await logActivity(supabase, householdId, user?.id ?? null, "inventory.item_added", "inventory_item", added?.id ?? null);
     setDrafts((d) => ({ ...d, [key]: {} }));
     await load();
     setBusyKey("");

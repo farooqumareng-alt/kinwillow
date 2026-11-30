@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getMyHousehold, type InventoryItem } from "@/lib/household";
 import { CATEGORY_LABELS, ACCOUNT_TYPES, COMMON_INSTITUTIONS, type Category } from "@/lib/sections";
 import { friendlyError, isPlanLimit } from "@/lib/errors";
+import { logActivity } from "@/lib/activity";
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
 
@@ -50,22 +51,30 @@ export default function InventoryPage() {
     setError("");
     setUpgrade(false);
     const supabase = createClient();
-    const { error } = await supabase.from("inventory_items").insert({
-      household_id: householdId,
-      title: form.title.trim(),
-      category: form.category,
-      provider_name: form.provider_name.trim() || null,
-      location: form.location.trim() || null,
-      account_type: form.category === "account" ? form.account_type || null : null,
-      last4: form.category === "account" ? form.last4.replace(/\D/g, "").slice(0, 4) || null : null,
-      criticality: form.criticality,
-      renewal_date: form.renewal_date || null,
-      notes: form.notes.trim() || null,
-    });
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { data: added, error } = await supabase
+      .from("inventory_items")
+      .insert({
+        household_id: householdId,
+        title: form.title.trim(),
+        category: form.category,
+        provider_name: form.provider_name.trim() || null,
+        location: form.location.trim() || null,
+        account_type: form.category === "account" ? form.account_type || null : null,
+        last4: form.category === "account" ? form.last4.replace(/\D/g, "").slice(0, 4) || null : null,
+        criticality: form.criticality,
+        renewal_date: form.renewal_date || null,
+        notes: form.notes.trim() || null,
+      })
+      .select("id")
+      .single();
     if (error) {
       setError(friendlyError(error.message));
       setUpgrade(isPlanLimit(error.message));
     } else {
+      await logActivity(supabase, householdId, user?.id ?? null, "inventory.item_added", "inventory_item", added?.id ?? null);
       setForm({ title: "", category: "account", provider_name: "", location: "", account_type: "", last4: "", criticality: "medium", renewal_date: "", notes: "" });
       await load();
     }
@@ -76,10 +85,22 @@ export default function InventoryPage() {
     const supabase = createClient();
     setError("");
     setUpgrade(false);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     const { error } = await supabase.from("inventory_items").update({ archived: !item.archived }).eq("id", item.id);
     if (error) {
       setError(friendlyError(error.message));
       setUpgrade(isPlanLimit(error.message));
+    } else {
+      await logActivity(
+        supabase,
+        householdId ?? item.household_id,
+        user?.id ?? null,
+        item.archived ? "inventory.item_restored" : "inventory.item_archived",
+        "inventory_item",
+        item.id
+      );
     }
     await load();
   }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { brandedEmail, escapeHtml, sendEmail, siteUrl } from "@/lib/email";
+import { logActivity } from "@/lib/activity";
 
 // Owner action: email a trusted contact their personal link, with a plain
 // explanation of what it is for. Can be re-sent, at most once every 10 minutes.
@@ -75,5 +76,6 @@ export async function POST(req: Request) {
     .update({ invited_at: invitedAt })
     .eq("id", contact.id);
   if (error) console.error(`[contacts] invitation sent but not recorded for ${contact.id}`, error.message);
+  await logActivity(supabase, contact.household_id, user.id, "contact.invited", "trusted_contact", contact.id);
   return NextResponse.json({ ok: true, invited_at: invitedAt });
 }

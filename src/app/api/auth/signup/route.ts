@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { brandedEmail, sendEmail, siteUrl } from "@/lib/email";
 import { clientIp, withinLimits, tooManyRequests, HOUR } from "@/lib/rate-limit";
+import { logActivity } from "@/lib/activity";
 
 // Create an account and email the confirmation link ourselves, through the
 // same sender as every other KinWillow email. (Supabase's built-in mailer is
@@ -71,6 +72,17 @@ export async function POST(req: Request) {
           "If this wasn't you, no action is needed.\n",
       });
     } else {
+      // The new-user trigger has already created the household; record its
+      // creation in the activity log, which promises every important event.
+      // Best-effort: a logging failure must never fail a signup.
+      try {
+        const { data: owned } = await service.from("households").select("id").eq("owner_id", data.user.id);
+        for (const h of owned ?? []) {
+          await logActivity(service, h.id as string, data.user.id, "household.created", "household", h.id as string);
+        }
+      } catch {
+        // Ignored — see above.
+      }
       const link = `${siteUrl()}/auth/confirm?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=signup`;
       sent = await sendEmail({
         to: email,

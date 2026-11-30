@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { getMyHousehold, type HouseholdInfo } from "@/lib/household";
 import { friendlyError, isPlanLimit } from "@/lib/errors";
+import { logActivity } from "@/lib/activity";
 
 type Contact = {
   id: string;
@@ -118,6 +119,7 @@ export default function ContactsPage() {
       setBusy("");
       return;
     }
+    await logActivity(supabase, household.id, user?.id ?? null, "contact.added", "trusted_contact", data.id);
     const invited = sendInvite ? await invite(data as { id: string; name: string }) : false;
     setMsg(
       sendInvite
@@ -178,10 +180,16 @@ export default function ContactsPage() {
   async function removeContact(c: Contact) {
     clear();
     const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     const { error } = await supabase.from("trusted_contacts").update({ status: "removed" }).eq("id", c.id);
     setConfirmRemove(null);
     if (error) fail(error.message);
-    else setMsg(`${c.name} was removed. Their personal link no longer works.`);
+    else {
+      if (household) await logActivity(supabase, household.id, user?.id ?? null, "contact.removed", "trusted_contact", c.id);
+      setMsg(`${c.name} was removed. Their personal link no longer works.`);
+    }
     if (household) await load(household.id);
   }
 

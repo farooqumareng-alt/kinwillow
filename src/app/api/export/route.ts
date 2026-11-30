@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { decryptField } from "@/lib/crypto";
 import { HOUSEHOLD_COOKIE, MEMBERSHIP_SELECT, pickHousehold, type MembershipRow } from "@/lib/household-select";
+import { logActivity } from "@/lib/activity";
 
 // Full household export (the owner's own data, as JSON). Always available —
 // including for sealed households (spec §8.4). Export is audit-logged.
@@ -56,13 +57,7 @@ export async function GET() {
     key_location_enc: undefined,
   }));
 
-  await supabase.rpc("append_audit", {
-    p_household: hid,
-    p_actor: user.id,
-    p_action: "household.exported",
-    p_entity: "household",
-    p_entity_id: hid,
-  });
+  await logActivity(supabase, hid, user.id, "household.exported", "household", hid);
 
   return new NextResponse(
     JSON.stringify(

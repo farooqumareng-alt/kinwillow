@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStripe, tierForPrice } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/service";
+import { logActivity } from "@/lib/activity";
 
 // Stripe webhook — the source of truth for plan state. Syncs the
 // subscriptions cache and the household's plan tier / status.
@@ -71,6 +72,7 @@ export async function POST(req: Request) {
 
     // The owner's own household: active on the paid tier, or sealed (never
     // purged) on the free-tier gates when the plan lapses.
+    const { data: before } = await service.from("households").select("plan_tier").eq("id", householdId).maybeSingle();
     const { data: own, error: ownError } = await service
       .from("households")
       .update(active ? { plan_tier: tier, status: "active" } : { plan_tier: "free", status: "sealed" })
@@ -96,6 +98,12 @@ export async function POST(req: Request) {
       p_entity: "subscription",
       p_entity_id: null,
     });
+    // A tier change is the event the owner looks for in the log; the
+    // subscription-status entries above do not say the plan itself moved.
+    const newTier = active ? tier : "free";
+    if (before && before.plan_tier !== newTier) {
+      await logActivity(service, householdId, null, "billing.plan_changed", "subscription", null);
+    }
   }
 
   // syncSubscription always reads the subscription's current state from

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { InventoryItem } from "@/lib/household";
 import { CATEGORY_LABELS, ACCOUNT_TYPES, COMMON_INSTITUTIONS, type Category } from "@/lib/sections";
 import { friendlyError } from "@/lib/errors";
+import { logActivity } from "@/lib/activity";
 
 interface Doc {
   id: string;
@@ -77,6 +78,10 @@ export default function ItemDetailPage() {
       .eq("id", item.id);
     if (error) setError(friendlyError(error.message));
     else {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      await logActivity(supabase, item.household_id, user?.id ?? null, "inventory.item_updated", "inventory_item", item.id);
       setMsg("Saved.");
       await load();
     }

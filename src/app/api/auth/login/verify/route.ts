@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
 import { hashLoginCode, hashEquals } from "@/lib/login-code";
 import { markSessionVerified } from "@/lib/session";
+import { logActivity } from "@/lib/activity";
 import { clientIp, withinLimits, tooManyRequests, MINUTE } from "@/lib/rate-limit";
 
 // Login step 2: verify the 6-digit code, then — and only then — establish
@@ -99,6 +100,17 @@ export async function POST(req: Request) {
     }
     // Only a session recorded here can read vault data (enforced by RLS).
     await markSessionVerified(data.session);
+
+    // The activity log promises every important event; a sign-in is one.
+    // Record it in each vault this account belongs to (for a helper's
+    // sign-in, the owner's log shows it as someone with access signing in).
+    const { data: memberships } = await service
+      .from("household_members")
+      .select("household_id")
+      .eq("user_id", data.user.id);
+    for (const m of memberships ?? []) {
+      await logActivity(service, m.household_id as string, data.user.id, "auth.signed_in", "user", data.user.id);
+    }
 
     // If an authenticator app is switched on, the sign-in is not finished yet.
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

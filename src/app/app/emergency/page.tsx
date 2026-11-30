@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getMyHousehold, type HouseholdInfo } from "@/lib/household";
+import { logActivity } from "@/lib/activity";
 
 type Request = {
   id: string;
@@ -66,7 +67,13 @@ export default function EmergencyPage() {
     if (!household) return;
     const hours = Math.min(720, Math.max(48, days * 24));
     const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     const { error } = await supabase.from("households").update({ waiting_period_hours: hours }).eq("id", household.id);
+    if (!error) {
+      await logActivity(supabase, household.id, user?.id ?? null, "household.waiting_period_changed", "household", household.id);
+    }
     setMsg(error ? error.message : `Waiting period saved: ${Math.round(hours / 24)} days.`);
   }
 
