@@ -287,6 +287,7 @@ nav.site span{margin-left:0 !important}
 .chat-bubble--assistant{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px;color:var(--ink)}
 .chat-items-saved{background:rgba(46,90,61,.08);border:1px solid var(--green);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:13px;color:var(--green-dark)}
 .chat-item-row{padding:3px 0}
+.chat-doc-badge{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:6px}
 .chat-input-area{display:flex;gap:8px;padding:12px 0 4px;align-items:flex-end;border-top:1px solid var(--line)}
 .chat-input{flex:1;padding:10px 16px;border:1px solid var(--line);border-radius:22px;font-size:15px;font-family:inherit;outline:none;background:var(--card);color:var(--ink);resize:none;line-height:1.4;max-height:120px}
 .chat-input:focus{border-color:var(--green)}
@@ -302,6 +303,7 @@ nav.site span{margin-left:0 !important}
 .chat-typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce-dot 1.4s infinite}
 .chat-typing span:nth-child(2){animation-delay:.2s}
 .chat-typing span:nth-child(3){animation-delay:.4s}
+.chat-mic-error{color:#b91c1c;font-size:13px;text-align:center;padding:6px 12px;margin:0;background:rgba(185,28,28,.06);border-radius:8px}
 @keyframes pulse-mic{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes bounce-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 @media(max-width:720px){.chat-page{height:calc(100dvh - 200px)}}

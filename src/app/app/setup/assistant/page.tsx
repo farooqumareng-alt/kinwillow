@@ -3,12 +3,20 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { getMyHousehold, type HouseholdInfo } from "@/lib/household";
+import { createClient } from "@/lib/supabase/client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type SpeechRec = any;
 
 type CreatedItem = { id: string; title: string; category: string; section: number };
-type Message = { role: "user" | "assistant"; content: string; items?: CreatedItem[] };
+type UploadedDoc = { id: string; file_name: string };
+type Message = { role: "user" | "assistant"; content: string; items?: CreatedItem[]; docs?: UploadedDoc[] };
+
+async function sha256Hex(file: File): Promise<string> {
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 const WELCOME =
   "Hi! I’m your setup assistant. Instead of filling out forms, just tell me about your life — your family, accounts, documents — and I’ll organize everything into your vault.\n\nType a message or tap the microphone to speak. Ready when you are!";
@@ -21,9 +29,11 @@ export default function SetupAssistant() {
   const [listening, setListening] = useState(false);
   const [hasMic, setHasMic] = useState(false);
   const [totalItems, setTotalItems] = useState(0);
+  const [micError, setMicError] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recRef = useRef<SpeechRec>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getMyHousehold().then((h) => h && setHousehold(h));
@@ -44,6 +54,7 @@ export default function SetupAssistant() {
     }
 
     setInput("");
+    setMicError("");
     if (inputRef.current) inputRef.current.style.height = "auto";
 
     const userMsg: Message = { role: "user", content: text };
@@ -124,30 +135,91 @@ export default function SetupAssistant() {
     }
   }, [input, loading, household, messages, listening]);
 
-  const toggleVoice = useCallback(() => {
+  const toggleVoice = useCallback(async () => {
+    setMicError("");
     if (listening) {
       recRef.current?.stop();
       setListening(false);
       return;
     }
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
+    if (!SR) {
+      setMicError("Voice input isn’t supported in this browser. Please type instead.");
+      return;
+    }
 
-    const rec = new SR();
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.lang = "en-US";
-    rec.onresult = (e: any) => {
-      let t = "";
-      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-      setInput(t);
-    };
-    rec.onend = () => setListening(false);
-    rec.onerror = () => setListening(false);
-    recRef.current = rec;
-    rec.start();
-    setListening(true);
+    // Explicitly request mic permission first — Chrome Custom Tabs and
+    // standalone PWAs won't show the prompt from SpeechRecognition alone.
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+    } catch {
+      setMicError("Microphone access denied. Allow it in your browser settings, or type instead.");
+      return;
+    }
+
+    try {
+      const rec = new SR();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = "en-US";
+      rec.onresult = (e: any) => {
+        let t = "";
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        setInput(t);
+      };
+      rec.onend = () => setListening(false);
+      rec.onerror = (e: any) => {
+        setListening(false);
+        if (e.error !== "no-speech" && e.error !== "aborted") {
+          setMicError("Voice input had a problem. Try again or type instead.");
+        }
+      };
+      recRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch {
+      setMicError("Could not start voice input. Please type instead.");
+    }
   }, [listening]);
+
+  const handleFile = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !household) return;
+    setLoading(true);
+    setMicError("");
+    try {
+      const supabase = createClient();
+      const hash = await sha256Hex(file);
+      const docId = crypto.randomUUID();
+      const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+      const path = `${household.id}/${docId}-${safeName}`;
+      const up = await supabase.storage.from("documents").upload(path, file, { upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      const { error } = await supabase.from("documents").insert({
+        id: docId,
+        household_id: household.id,
+        item_id: null,
+        storage_path: path,
+        file_name: file.name,
+        mime: file.type || null,
+        size_bytes: file.size,
+        sha256: hash,
+      });
+      if (error) {
+        await supabase.storage.from("documents").remove([path]);
+        throw new Error(error.message);
+      }
+      setMessages((p) => [
+        ...p,
+        { role: "user", content: `I uploaded a document: ${file.name}`, docs: [{ id: docId, file_name: file.name }] },
+      ]);
+    } catch (err) {
+      setMicError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+    }
+    setLoading(false);
+    if (fileRef.current) fileRef.current.value = "";
+  }, [household]);
 
   if (!household) return <main><p className="muted sans" style={{ padding: 24 }}>Loading your vault…</p></main>;
 
@@ -157,6 +229,11 @@ export default function SetupAssistant() {
         {messages.map((m, i) => (
           <div key={i} className={`chat-bubble chat-bubble--${m.role} sans`}>
             <div className="chat-text">{m.content || <Dots />}</div>
+            {m.docs && m.docs.length > 0 && (
+              <div className="chat-doc-badge">
+                <CameraIcon /> {m.docs.map((d) => d.file_name).join(", ")}
+              </div>
+            )}
             {m.items && m.items.length > 0 && (
               <div className="chat-items-saved">
                 <strong>Saved to your vault:</strong>
@@ -172,6 +249,10 @@ export default function SetupAssistant() {
         )}
         <div ref={chatEndRef} />
       </div>
+
+      {micError && (
+        <p className="chat-mic-error sans">{micError}</p>
+      )}
 
       <form
         className="chat-input-area sans"
@@ -193,6 +274,23 @@ export default function SetupAssistant() {
           placeholder="Type or speak…"
           disabled={loading}
         />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*,.pdf"
+          onChange={handleFile}
+          style={{ display: "none" }}
+          aria-label="Take a photo or upload a document"
+        />
+        <button
+          type="button"
+          className="chat-mic"
+          onClick={() => fileRef.current?.click()}
+          disabled={loading}
+          aria-label="Take a photo or upload a document"
+        >
+          <CameraIcon />
+        </button>
         {hasMic && (
           <button
             type="button"
@@ -245,6 +343,15 @@ function SendIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
       <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" />
+    </svg>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+      <circle cx="12" cy="13" r="4" />
     </svg>
   );
 }
