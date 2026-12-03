@@ -167,8 +167,18 @@ export default function BillingPage() {
       {msg && <div className="notice sans" role="status" style={{ marginTop: 0, marginBottom: 18 }}>{msg}</div>}
       {error && <div className="error sans" role="alert" style={{ marginTop: 0, marginBottom: 18 }}>{error}</div>}
 
-      <div className="grid">
-        <div className="panel sans">
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, alignItems: "start" }}>
+        {/* Current plan */}
+        {tier === "free" && (
+          <div className="panel sans" style={{ borderColor: "var(--green)", borderWidth: 2 }}>
+            <h3>Free</h3>
+            <p>Up to 25 items and 1 trusted contact. No card on file.</p>
+            <p style={{ marginTop: 10 }}><span className="chip good">Your current plan</span></p>
+          </div>
+        )}
+
+        {/* Family */}
+        <div className="panel sans" style={tier === "family" ? { borderColor: "var(--green)", borderWidth: 2 } : undefined}>
           <h3>Family — $79/year</h3>
           <p>Unlimited items, up to 5 trusted contacts, unlimited scopes.</p>
           {tier === "family" ? (
@@ -177,33 +187,34 @@ export default function BillingPage() {
             planButton("family", tier === "family_parents" ? "Switch to Family" : "Upgrade to Family")
           )}
         </div>
-        <div className="panel sans">
+
+        {/* Family + Parents */}
+        <div className="panel sans" style={tier === "family_parents" ? { borderColor: "var(--green)", borderWidth: 2 } : undefined}>
           <h3>Family + Parents — $129/year</h3>
           <p>
-            Everything in Family, plus a second, separate vault for your parents — its own items,
-            contacts and emergency settings — managed from your account.
+            Everything in Family, plus a second vault for your parents — managed from your account.
           </p>
           {tier === "family_parents" ? (
             <p style={{ marginTop: 10 }}>
-              <span className="chip good">Your current plan</span> Set up or open your parents&rsquo;
+              <span className="chip good">Your current plan</span> Open your parents&rsquo;
               vault from the box above the menu.
             </p>
           ) : (
-            planButton("family_parents", "Upgrade to Family + Parents")
-          )}
-        </div>
-        <div className="panel sans">
-          <h3>Manage subscription</h3>
-          <p>Update your card, see invoices, or cancel — handled securely by Stripe.</p>
-          {sub ? (
-            <button className="btn secondary" style={{ marginTop: 10 }} disabled={busy} onClick={portal}>
-              Open billing portal
-            </button>
-          ) : (
-            <p style={{ marginTop: 10 }}>You have no paid subscription yet, so there is nothing to manage.</p>
+            planButton("family_parents", tier === "free" ? "Upgrade" : "Upgrade to Family + Parents")
           )}
         </div>
       </div>
+
+      {/* Manage subscription — below the plan cards */}
+      {sub && (
+        <div className="panel sans" style={{ marginTop: 20, maxWidth: 440 }}>
+          <h3>Manage subscription</h3>
+          <p>Update your card, see invoices, or cancel — handled securely by Stripe.</p>
+          <button className="btn secondary" style={{ marginTop: 10 }} disabled={busy} onClick={portal}>
+            Open billing portal
+          </button>
+        </div>
+      )}
     </main>
   );
 }
