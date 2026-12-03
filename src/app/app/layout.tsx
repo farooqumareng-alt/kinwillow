@@ -1,4 +1,5 @@
 import AppNav from "@/components/AppNav";
+import AppBottomNav from "@/components/AppBottomNav";
 import AppSessionGuard from "@/components/AppSessionGuard";
 import HouseholdSwitcher from "@/components/HouseholdSwitcher";
 
@@ -13,6 +14,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <AppSessionGuard />
         {children}
       </div>
+      <AppBottomNav />
     </div>
   );
 }
