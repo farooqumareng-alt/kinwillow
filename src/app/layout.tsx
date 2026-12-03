@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2e5a3d",
+  themeColor: "#1f4030",
   width: "device-width",
   initialScale: 1,
   // Lets the page use the full screen on phones with a notch when installed.

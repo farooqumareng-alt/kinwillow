@@ -77,7 +77,7 @@ footer.site{text-align:center;padding:34px 5% 44px;color:var(--muted);font-size:
 @media (max-width:720px){
   .app-shell--sidebar{display:block}
   .app-sidebar{width:auto;position:static;margin-bottom:0}
-  .app-nav--sidebar{display:none}
+  .app-nav.app-nav--sidebar{display:none}
   .app-content{padding-bottom:80px}
   .app-shell{padding:16px 4% 0}
 }
