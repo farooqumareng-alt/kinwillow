@@ -13,6 +13,7 @@ import SignOutButton from "@/components/SignOutButton";
 
 const TITLES: Record<string, string> = {
   "/app": "Dashboard",
+  "/app/setup/assistant": "Setup assistant",
   "/app/setup": "Guided setup",
   "/app/inventory": "Vault",
   "/app/continuity": "Continuity Centre",

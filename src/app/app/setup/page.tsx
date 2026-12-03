@@ -211,6 +211,11 @@ export default function SetupWizardPage() {
         you&rsquo;ve used before become buttons, and anything you don&rsquo;t have can be skipped.
         Write where things live and how recovery works; <strong>never write a password</strong>.
       </p>
+      <p className="sans" style={{ marginBottom: 8 }}>
+        <Link href="/app/setup/assistant" style={{ color: "var(--green)", fontWeight: 600 }}>
+          Prefer to talk instead? Try the AI setup assistant &rarr;
+        </Link>
+      </p>
       <p className="sans" style={{ marginBottom: 24 }}>
         Progress: <strong>{loaded ? `${doneSections} of 10 sections started` : "loading…"}</strong>
         {doneSections === 10 ? " — vault built. You can refine everything in Your vault." : ""}

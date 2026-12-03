@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/app", label: "Dashboard" },
-  { href: "/app/setup", label: "Guided setup" },
+  { href: "/app/setup/assistant", label: "AI setup assistant" },
+  { href: "/app/setup", label: "Step-by-step setup" },
   { href: "/app/inventory", label: "Your vault" },
   { href: "/app/continuity", label: "Continuity Centre" },
   { href: "/app/contacts", label: "Contacts & scopes" },

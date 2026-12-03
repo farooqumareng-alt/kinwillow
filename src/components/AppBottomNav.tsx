@@ -52,7 +52,8 @@ const TABS = [
 ];
 
 const MORE_LINKS = [
-  { href: "/app/setup", label: "Guided setup" },
+  { href: "/app/setup/assistant", label: "AI setup assistant" },
+  { href: "/app/setup", label: "Step-by-step setup" },
   { href: "/app/continuity", label: "Continuity Centre" },
   { href: "/app/helpers", label: "Helpers" },
   { href: "/app/review", label: "Annual review" },
